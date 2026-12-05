@@ -139,7 +139,11 @@ if (contactForm) {
 
     if (interestField) interestField.value = requestedInterest;
 
-    if (inquiryTypeField) inquiryTypeField.value = "Photo Booth Rental";
+    if (inquiryTypeField) {
+      inquiryTypeField.value = /brand activation/i.test(requestedInterest)
+        ? "Brand Activation"
+        : "Photo Booth Rental";
+    }
 
     if (messageField && !messageField.value) {
       messageField.value = `I'm interested in ${requestedInterest}.\n\n`;

@@ -107,4 +107,14 @@
     </image:image>
   </url>
 
+  <!-- Brand Activations Images -->
+  <url>
+    <loc>https://ymeventvendors.ca/brand-activations.html</loc>
+    <image:image>
+      <image:loc>https://ymeventvendors.ca/optimized/activations/pudding-bar-template.webp</image:loc>
+      <image:caption>Custom 4x6 photo booth print template designed for The Pudding Bar brand activation</image:caption>
+      <image:title>The Pudding Bar Branded Photo Booth Print Template</image:title>
+    </image:image>
+  </url>
+
 </urlset>

@@ -160,6 +160,7 @@ if (contactForm) {
         ["Interest", this.querySelector('[name="service_interest"]')?.value],
         ["Event date", this.querySelector('[name="event_date"]')?.value],
         ["Location", this.querySelector('[name="event_location"]')?.value],
+        ["Heard about us", this.querySelector('[name="referral_source"]')?.value],
       ]
         .filter(([, value]) => value)
         .map(([label, value]) => `${label}: ${value}`)
@@ -587,7 +588,9 @@ function updatePageNavState() {
 function updateSectionNavState() {
   if (getNormalizedPathname() !== "index.html") return;
 
-  const sectionLinks = Array.from(document.querySelectorAll('.nav-link[href^="#"]'));
+  const sectionLinks = Array.from(
+    document.querySelectorAll('.nav-link[href^="#"]:not([href="#"])'),
+  );
   if (sectionLinks.length === 0) return;
 
   const activeSectionLink = sectionLinks.find((link) => {
@@ -863,42 +866,6 @@ if (blogPreviewGrid) {
 const bentoGalleryContainer = document.getElementById("bentoGallery");
 
 if (bentoGalleryContainer) {
-  // Gallery data — jpg is full-quality fallback, webp is preferred format
-  const galleryItems = [
-    { id: 1, jpg: "gallery/pic1.jpg", webp: "gallery/pic1.webp", alt: "Family posing at the photo booth" },
-    { id: 2, jpg: "gallery/pic2.jpg", webp: "gallery/pic2.webp", alt: "Friends enjoying an event photo booth" },
-    { id: 3, jpg: "gallery/pic3.jpg", webp: "gallery/pic3.webp", alt: "Guest pointing during a celebration photo booth moment" },
-    { id: 4, jpg: "gallery/pic4.jpg", webp: "gallery/pic4.webp", alt: "Couple posing in a glam photo booth" },
-    { id: 5, jpg: "gallery/pic5.jpg", webp: "gallery/pic5.webp", alt: "Family taking a festive photo booth picture" },
-    { id: 6, jpg: "gallery/pic6.jpg", webp: "gallery/pic6.webp", alt: "Bride and groom posing for a wedding photo booth picture" },
-    { id: 7, jpg: "gallery/pic7.jpg", webp: "gallery/pic7.webp", alt: "Outdoor event photo booth moment by the water" },
-  ];
-
-  // Populate gallery
-  function initializeBentoGallery() {
-    bentoGalleryContainer.innerHTML = galleryItems
-      .map(
-        (item, index) => `
-      <div class="bento-item" tabindex="0" data-id="${item.id}" data-index="${index}">
-        <picture>
-          <source srcset="${item.webp}" type="image/webp" />
-          <img
-            src="${item.jpg}"
-            alt="${item.alt}"
-            class="bento-item-image"
-            loading="lazy"
-            decoding="async"
-          />
-        </picture>
-      </div>
-    `,
-      )
-      .join("");
-  }
-
-  // Initialize gallery
-  initializeBentoGallery();
-
   // Modal elements
   const modalOverlay = document.getElementById("bentoModalOverlay");
   const modalImage = document.getElementById("bentoModalImage");
@@ -906,8 +873,8 @@ if (bentoGalleryContainer) {
 
   // Open modal — show full-quality jpg on expand
   function openModal(item) {
-    modalImage.src = item.jpg;
-    modalImage.alt = item.alt;
+    modalImage.src = item.dataset.full;
+    modalImage.alt = item.querySelector("img").alt;
     modalOverlay.classList.add("active");
   }
 
@@ -920,7 +887,7 @@ if (bentoGalleryContainer) {
   bentoGalleryContainer.addEventListener("click", (e) => {
     const item = e.target.closest(".bento-item");
     if (!item) return;
-    openModal(galleryItems[parseInt(item.dataset.index, 10)]);
+    openModal(item);
   });
 
   bentoGalleryContainer.addEventListener("keydown", (e) => {
@@ -928,7 +895,7 @@ if (bentoGalleryContainer) {
     const item = e.target.closest(".bento-item");
     if (!item) return;
     e.preventDefault();
-    openModal(galleryItems[parseInt(item.dataset.index, 10)]);
+    openModal(item);
   });
 
   // Modal close handlers

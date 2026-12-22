@@ -12,6 +12,7 @@ https://www.ymeventvendors.ca/* https://ymeventvendors.ca/:splat 301!
 # Local documentation and verification scripts are not public content.
 /docs/* /404.html 404!
 /scripts/seo-check.py /404.html 404!
+/screenshots/* /404.html 404!
 
 /backdrops /#backdrops 301
 /barrie /barrie.html 301
@@ -35,17 +36,22 @@ https://www.ymeventvendors.ca/* https://ymeventvendors.ca/:splat 301!
 /blog/photo-booth-business-tips-for-new-owners-2026 /blog/photo-booth-business-tips-for-new-owners-2026.html 301
 /blog/photo-booth-equipment-checklist-for-beginners-2026 /blog/photo-booth-equipment-checklist-for-beginners-2026.html 301
 /blog/photo-booth-ideas-weddings-ontario /blog/photo-booth-ideas-weddings-ontario.html 301
-/blog/photo-booth-rental-barrie /blog/photo-booth-rental-barrie.html 301
+/blog/photo-booth-rental-barrie /barrie.html 301!
+/blog/photo-booth-rental-barrie.html /barrie.html 301!
 /blog/photo-booth-rental-collingwood-wasaga-orillia /blog/photo-booth-rental-collingwood-wasaga-orillia.html 301
 /blog/photo-booth-rental-cost-ontario /blog/photo-booth-rental-cost-ontario.html 301
 /blog/wedding-photo-booth-checklist-toronto /blog/wedding-photo-booth-checklist-toronto.html 301
 /blog/wedding-photo-booth-rental-barrie /blog/wedding-photo-booth-rental-barrie.html 301
 /blog/what-to-look-for-photo-booth-rental-ontario /blog/what-to-look-for-photo-booth-rental-ontario.html 301
 /blog/post-template.html /404.html 404!
-/effects /404.html 404
-/effects.html /404.html 404
-/shop /404.html 404
-/shop.html /404.html 404
-/cold-sparks /404.html 404
-/fog-machine-rental /404.html 404
+# Short link to send clients after an event.
+/review https://g.page/r/CY305uvXYVBwEAE/review 302
+
+# Retired pages. Forced so a leftover file in a deploy is never served.
+/effects /404.html 404!
+/effects.html /404.html 404!
+/shop /404.html 404!
+/shop.html /404.html 404!
+/cold-sparks /404.html 404!
+/fog-machine-rental /404.html 404!
 /* /404.html 404

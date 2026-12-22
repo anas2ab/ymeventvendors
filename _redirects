@@ -44,6 +44,9 @@ https://www.ymeventvendors.ca/* https://ymeventvendors.ca/:splat 301!
 /blog/wedding-photo-booth-rental-barrie /blog/wedding-photo-booth-rental-barrie.html 301
 /blog/what-to-look-for-photo-booth-rental-ontario /blog/what-to-look-for-photo-booth-rental-ontario.html 301
 /blog/post-template.html /404.html 404!
+# Short link to send clients after an event.
+/review https://g.page/r/CY305uvXYVBwEAE/review 302
+
 # Retired pages. Forced so a leftover file in a deploy is never served.
 /effects /404.html 404!
 /effects.html /404.html 404!

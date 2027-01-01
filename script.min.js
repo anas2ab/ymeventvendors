@@ -1,4 +1,29 @@
 // =======================
+// GOOGLE ANALYTICS
+// =======================
+const GA_MEASUREMENT_ID = "G-GZLGC09784";
+
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  window.dataLayer.push(arguments);
+}
+
+// Live domain only, so local and preview visits are not counted.
+if (window.location.hostname === "ymeventvendors.ca") {
+  const gaScript = document.createElement("script");
+  gaScript.async = true;
+  gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(gaScript);
+  gtag("js", new Date());
+  gtag("config", GA_MEASUREMENT_ID);
+}
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="mailto:"]');
+  if (link) gtag("event", "contact_click", { method: link.protocol.slice(0, -1) });
+});
+
+// =======================
 // EmailJS Init
 // =======================
 const emailJsConfig = window.EMAILJS_CONFIG || {};
@@ -41,8 +66,39 @@ if (contactForm) {
     }
   }
 
+  // Rentals need a date; other inquiries need a message.
+  const syncRequiredFields = () => {
+    const isRental = contactForm.elements.inquiry_type.value === "Photo Booth Rental";
+    const message = contactForm.elements.message;
+    contactForm.elements.event_date.required = isRental;
+    message.required = !isRental;
+    message.placeholder = isRental
+      ? "Guest count, package, or questions (optional)"
+      : "Event details, guest count, and package needs";
+  };
+  contactForm.elements.inquiry_type.addEventListener("change", syncRequiredFields);
+  syncRequiredFields();
+
+  // Validate here: mobile Safari can leave the missing field off screen.
+  contactForm.noValidate = true;
+  const clearFixedFields = () => {
+    contactForm.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+      if (field.validity.valid) field.removeAttribute("aria-invalid");
+    });
+  };
+  contactForm.addEventListener("input", clearFixedFields);
+  contactForm.addEventListener("change", clearFixedFields);
+
   contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
+
+    const invalidFields = [...this.elements].filter((field) => !field.validity.valid);
+    if (invalidFields.length) {
+      invalidFields.forEach((field) => field.setAttribute("aria-invalid", "true"));
+      invalidFields[0].scrollIntoView({ block: "center", behavior: "instant" });
+      invalidFields[0].reportValidity();
+      return;
+    }
 
     const messageField = this.querySelector('[name="message"]');
     if (messageField && !messageField.dataset.contextAdded) {
@@ -72,7 +128,7 @@ if (contactForm) {
 
     if (typeof emailjs === "undefined") {
       alert("Email service loading...");
-      btn.innerHTML = "Send Inquiry";
+      btn.innerHTML = "Send inquiry";
       btn.classList.remove("loading");
       btn.disabled = false;
       return;
@@ -85,7 +141,7 @@ if (contactForm) {
       alert(
         "Email form is not configured yet. Please add your EmailJS config.",
       );
-      btn.innerHTML = "Send Inquiry";
+      btn.innerHTML = "Send inquiry";
       btn.classList.remove("loading");
       btn.disabled = false;
       return;
@@ -94,11 +150,15 @@ if (contactForm) {
     emailjs.sendForm(serviceID, contactFormTemplateID, this).then(
       (result) => {
         console.log("SUCCESS!", result.text);
+        gtag("event", "generate_lead", {
+          inquiry_type: this.elements.inquiry_type.value,
+        });
 
         this.reset();
+        syncRequiredFields();
         if (messageField) delete messageField.dataset.contextAdded;
 
-        btn.textContent = "Sent!";
+        btn.textContent = "Sent";
         btn.style.background = "#13332e";
         btn.style.color = "#ffb000";
         btn.style.fontWeight = "bold";
@@ -106,7 +166,7 @@ if (contactForm) {
         btn.disabled = false;
 
         setTimeout(() => {
-          btn.textContent = "Send Inquiry";
+          btn.textContent = "Send inquiry";
           btn.style.background = "";
           btn.style.color = "#13332e";
           btn.style.fontWeight = "bold";
@@ -125,7 +185,7 @@ if (contactForm) {
         alert("Send failed! Try again or email contact@ymeventvendors.ca");
 
         setTimeout(() => {
-          btn.innerHTML = "Send Inquiry";
+          btn.innerHTML = "Send inquiry";
           btn.style.color = "#13332e";
           btn.style.background = "#ffb000";
           btn.classList.remove("loading");
@@ -177,7 +237,7 @@ if (newsletterForm) {
 
     emailjs.sendForm(serviceID, newsletterTemplateID, this).then(
       () => {
-        btn.innerHTML = "Subscribed!";
+        btn.innerHTML = "Subscribed";
         btn.style.fontWeight = "bold";
         btn.style.color = "#ffb000";
         btn.style.background = "#13332e";
@@ -215,156 +275,6 @@ if (newsletterForm) {
       },
     );
   });
-}
-
-// =======================
-// TRUST SECTION REVEAL ANIMATION
-// =======================
-const trustSection = document.querySelector(".trust-section");
-
-if (trustSection) {
-  const trustTargets = [
-    trustSection.querySelector(".trust-intro"),
-    ...trustSection.querySelectorAll(".stats-grid .stat-card"),
-    ...trustSection.querySelectorAll(".reviews-grid .review-card"),
-  ].filter(Boolean);
-  const statNumberElements = Array.from(
-    trustSection.querySelectorAll(".stat-number"),
-  );
-  let hasAnimatedStats = false;
-
-  trustTargets.forEach((element) => {
-    element.classList.add("trust-reveal");
-  });
-
-  const showTrust = () => {
-    trustTargets.forEach((element) => {
-      element.classList.add("trust-visible");
-    });
-
-    if (!hasAnimatedStats) {
-      animateTrustNumbers();
-      hasAnimatedStats = true;
-    }
-  };
-
-  function animateTrustNumbers() {
-    if (statNumberElements.length === 0) return;
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    statNumberElements.forEach((element) => {
-      const finalValue = element.textContent.trim();
-      const match = finalValue.match(/^(\d[\d,]*)([^\d]*)$/);
-      if (!match) return;
-
-      const numericPart = Number.parseInt(match[1].replace(/,/g, ""), 10);
-      const suffix = match[2] || "";
-
-      if (!Number.isFinite(numericPart) || numericPart <= 0) return;
-      if (reducedMotion) {
-        element.textContent = finalValue;
-        return;
-      }
-
-      const duration = 1200;
-      const startTime = performance.now();
-
-      const step = (timestamp) => {
-        const elapsed = timestamp - startTime;
-        const progress = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        const current = Math.round(numericPart * eased);
-
-        element.textContent = `${current.toLocaleString()}${suffix}`;
-
-        if (progress < 1) {
-          window.requestAnimationFrame(step);
-        } else {
-          element.textContent = finalValue;
-        }
-      };
-
-      window.requestAnimationFrame(step);
-    });
-  }
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    showTrust();
-  } else if ("IntersectionObserver" in window) {
-    const trustObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          showTrust();
-          observer.disconnect();
-        });
-      },
-      { threshold: 0.2 },
-    );
-
-    trustObserver.observe(trustSection);
-  } else {
-    showTrust();
-  }
-}
-
-// =======================
-// LIGHTWEIGHT SECTION REVEALS
-// =======================
-const prefersReducedMotion = window.matchMedia(
-  "(prefers-reduced-motion: reduce)",
-).matches;
-
-const revealGroups = [
-  { selector: ".services .card", stagger: 70 },
-  { selector: ".pricing .tier-card", stagger: 90 },
-  { selector: ".faq-home .faq-item", stagger: 55 },
-  { selector: ".blog-preview .blog-preview-card", stagger: 70 },
-  { selector: ".contact form", stagger: 0 },
-];
-
-// Include elements that declare their reveal treatment in the HTML as well as
-// the component groups enhanced below.
-const revealElements = Array.from(document.querySelectorAll(".scroll-reveal"));
-
-revealGroups.forEach(({ selector, stagger }) => {
-  const elements = Array.from(document.querySelectorAll(selector));
-
-  elements.forEach((element, index) => {
-    element.classList.add("scroll-reveal");
-    element.style.setProperty("--reveal-delay", `${index * stagger}ms`);
-    if (!revealElements.includes(element)) revealElements.push(element);
-  });
-});
-
-if (revealElements.length > 0) {
-  const showElement = (element) => {
-    element.classList.add("reveal-visible");
-  };
-
-  if (prefersReducedMotion) {
-    revealElements.forEach(showElement);
-  } else if ("IntersectionObserver" in window) {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          showElement(entry.target);
-          observer.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.14, rootMargin: "0px 0px -5% 0px" },
-    );
-
-    revealElements.forEach((element) => {
-      revealObserver.observe(element);
-    });
-  } else {
-    revealElements.forEach(showElement);
-  }
 }
 
 // =======================

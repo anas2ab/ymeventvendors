@@ -1532,6 +1532,23 @@ button strong {
 .event-date-field input {
   display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 54px;
+  /* iOS native date styling ignores the width above and overflows the form. */
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.event-date-field input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
+#contactForm [aria-invalid="true"] {
+  /* Must beat the gold focus ring, since the first bad field gets focus. */
+  border-color: #b3261e !important;
+  outline-color: #b3261e !important;
+  box-shadow: 0 0 0 2px rgba(179, 38, 30, 0.2);
 }
 
 @media (max-width: 560px) {

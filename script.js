@@ -79,8 +79,26 @@ if (contactForm) {
   contactForm.elements.inquiry_type.addEventListener("change", syncRequiredFields);
   syncRequiredFields();
 
+  // Validate here: mobile Safari can leave the missing field off screen.
+  contactForm.noValidate = true;
+  const clearFixedFields = () => {
+    contactForm.querySelectorAll('[aria-invalid="true"]').forEach((field) => {
+      if (field.validity.valid) field.removeAttribute("aria-invalid");
+    });
+  };
+  contactForm.addEventListener("input", clearFixedFields);
+  contactForm.addEventListener("change", clearFixedFields);
+
   contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
+
+    const invalidFields = [...this.elements].filter((field) => !field.validity.valid);
+    if (invalidFields.length) {
+      invalidFields.forEach((field) => field.setAttribute("aria-invalid", "true"));
+      invalidFields[0].scrollIntoView({ block: "center", behavior: "instant" });
+      invalidFields[0].reportValidity();
+      return;
+    }
 
     const messageField = this.querySelector('[name="message"]');
     if (messageField && !messageField.dataset.contextAdded) {

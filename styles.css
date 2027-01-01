@@ -1520,6 +1520,20 @@ button strong {
   min-width: 0;
 }
 
+.contact-field-row:has(.event-date-field) {
+  align-items: end;
+}
+
+.event-date-field {
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.event-date-field input {
+  display: block;
+  width: 100%;
+}
+
 @media (max-width: 560px) {
   .contact-field-row { grid-template-columns: 1fr; }
 }
@@ -2057,7 +2071,8 @@ button.loading {
     min-height: 48px;
   }
 
-  body.has-mobile-cta .footer {
+  body.has-mobile-cta .footer,
+  body.has-mobile-cta .contact-page-footer {
     padding-bottom: calc(2.25rem + 76px);
   }
 
@@ -2080,7 +2095,13 @@ button.loading {
     text-decoration: none;
     font-weight: 600;
     border-radius: 8px;
-    padding: 1rem 0.75rem;
+    padding: 1rem 0.5rem;
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+
+  .mobile-cta-bar .mobile-cta-quote {
+    flex: 1.5;
   }
 
   .mobile-cta-quote {

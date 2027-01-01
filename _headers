@@ -16,7 +16,7 @@
   Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
 
   # Content Security Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://kit.fontawesome.com https://cdn.jsdelivr.net; connect-src 'self' https://ka-f.fontawesome.com https://kit.fontawesome.com https://api.emailjs.com; style-src 'self' 'unsafe-inline' https://ka-f.fontawesome.com https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com https:; frame-src 'self' https://www.google.com https://maps.google.com; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://kit.fontawesome.com https://cdn.jsdelivr.net https://www.googletagmanager.com; connect-src 'self' https://ka-f.fontawesome.com https://kit.fontawesome.com https://api.emailjs.com https://www.googletagmanager.com https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://stats.g.doubleclick.net https://www.google.com; style-src 'self' 'unsafe-inline' https://ka-f.fontawesome.com https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' https://fonts.gstatic.com https:; frame-src 'self' https://www.google.com https://maps.google.com; object-src 'none'
 
   # Permissions Policy (formerly Feature Policy)
   Permissions-Policy: geolocation=(), microphone=(), camera=()

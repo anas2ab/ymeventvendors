@@ -1,4 +1,29 @@
 // =======================
+// GOOGLE ANALYTICS
+// =======================
+const GA_MEASUREMENT_ID = "G-GZLGC09784";
+
+window.dataLayer = window.dataLayer || [];
+function gtag() {
+  window.dataLayer.push(arguments);
+}
+
+// Live domain only, so local and preview visits are not counted.
+if (window.location.hostname === "ymeventvendors.ca") {
+  const gaScript = document.createElement("script");
+  gaScript.async = true;
+  gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
+  document.head.appendChild(gaScript);
+  gtag("js", new Date());
+  gtag("config", GA_MEASUREMENT_ID);
+}
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest('a[href^="tel:"], a[href^="sms:"], a[href^="mailto:"]');
+  if (link) gtag("event", "contact_click", { method: link.protocol.slice(0, -1) });
+});
+
+// =======================
 // EmailJS Init
 // =======================
 const emailJsConfig = window.EMAILJS_CONFIG || {};
@@ -40,6 +65,19 @@ if (contactForm) {
       messageField.value = `I'm interested in ${requestedInterest}.\n\n`;
     }
   }
+
+  // Rentals need a date; other inquiries need a message.
+  const syncRequiredFields = () => {
+    const isRental = contactForm.elements.inquiry_type.value === "Photo Booth Rental";
+    const message = contactForm.elements.message;
+    contactForm.elements.event_date.required = isRental;
+    message.required = !isRental;
+    message.placeholder = isRental
+      ? "Guest count, package, or questions (optional)"
+      : "Event details, guest count, and package needs";
+  };
+  contactForm.elements.inquiry_type.addEventListener("change", syncRequiredFields);
+  syncRequiredFields();
 
   contactForm.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -94,8 +132,12 @@ if (contactForm) {
     emailjs.sendForm(serviceID, contactFormTemplateID, this).then(
       (result) => {
         console.log("SUCCESS!", result.text);
+        gtag("event", "generate_lead", {
+          inquiry_type: this.elements.inquiry_type.value,
+        });
 
         this.reset();
+        syncRequiredFields();
         if (messageField) delete messageField.dataset.contextAdded;
 
         btn.textContent = "Sent";
